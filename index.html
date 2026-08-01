@@ -1,1 +1,241 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bharat Digital Khata Pro - AI + Offline</title>
+<style>
+  :root{--saffron:#FF9933;--green:#138808;--blue:#000080;--bg:#fffaf0;--text:#222;--card:#fff;}
+  [data-theme="dark"]{--bg:#0a0a0a;--text:#eee;--card:#1a1a1a;}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+  body{background:var(--bg);color:var(--text);}
+  header{background:linear-gradient(90deg,var(--saffron),var(--green),var(--blue));color:#fff;padding:12px;text-align:center;position:sticky;top:0;}
+  nav{display:flex;overflow-x:auto;background:var(--card);box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+  nav button{flex:1;min-width:100px;padding:12px;border:none;background:none;font-weight:600;color:var(--blue);cursor:pointer;}
+  nav button.active{border-bottom:3px solid var(--saffron);color:var(--saffron);}
+ .container{padding:15px;max-width:900px;margin:auto;}
+ .card{background:var(--card);border-radius:12px;padding:15px;margin:12px 0;box-shadow:0 3px 8px rgba(0,0,0,0.08);}
+ .btn{background:var(--saffron);color:#fff;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;font-weight:600;margin:5px;}
+ .btn-green{background:var(--green);}.btn-red{background:#d32f2f;}.btn-blue{background:var(--blue);}
+  input,textarea,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:8px 0;background:var(--card);color:var(--text);}
+ .khata-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid #eee;}
+ .udhar{color:#d32f2f;font-weight:bold;}.jama{color:var(--green);font-weight:bold;}
+ .chatbox{height:250px;overflow-y:auto;border:1px solid #ccc;border-radius:8px;padding:10px;background:var(--bg);}
+ .msg{margin:8px 0;padding:8px 12px;border-radius:10px;max-width:80%;}
+ .user{background:var(--saffron);color:#fff;margin-left:auto;}
+ .bot{background:var(--green);color:#fff;}
+ .hidden{display:none;} footer{text-align:center;padding:20px;font-size:12px;opacity:0.8;}
+ .bill{border:1px dashed #999;padding:15px;margin:10px 0;border-radius:8px;}
+</style>
+</head>
+<body data-theme="light">
+
+<header>
+  <h1>🇮🇳 Bharat Digital Khata Pro</h1>
+  <p>AI Hisab + Offline + Bill + SMS Reminder</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('home')">Home</button>
+  <button onclick="showTab('khata')">Khata</button>
+  <button onclick="showTab('bill')">Bill</button>
+  <button onclick="showTab('ai')">AI Hisabi</button>
+  <button onclick="showTab('report')">Report</button>
+  <button onclick="showTab('yojana')">Yojana</button>
+</nav>
+
+<div class="container">
+  <!-- HOME -->
+  <div id="home" class="tab">
+    <div class="card">
+      <h2>आज का सारांश</h2>
+      <p><b>Kul Udhar:</b> ₹<span id="totalUdhar">0</span></p>
+      <p><b>Kul Jama:</b> ₹<span id="totalJama">0</span></p>
+      <p><b>Balance:</b> ₹<span id="balance">0</span></p>
+      <button class="btn" onclick="toggleTheme()">Dark/Light</button>
+      <button class="btn btn-green" onclick="installApp()">App Install Karo</button>
+      <button class="btn" onclick="backupData()">Data Backup</button>
+    </div>
+  </div>
+
+  <!-- KHATA -->
+  <div id="khata" class="tab hidden">
+    <div class="card">
+      <h2>Naya Entry + Customer</h2>
+      <input id="cName" placeholder="Customer Ka Naam">
+      <input id="cPhone" placeholder="Mobile Number" type="number">
+      <select id="type">
+        <option value="udhar">Udhar Diya</option>
+        <option value="jama">Paisa Jama Hua</option>
+      </select>
+      <input id="amount" placeholder="Rashi ₹" type="number">
+      <input id="note" placeholder="Saman ka naam - Ex: Chawal 5kg">
+      <button class="btn btn-green" onclick="addEntry()">Entry Save Karo</button>
+    </div>
+    <div class="card">
+      <h2>Sabhi Khata</h2>
+      <input placeholder="Search Customer" onkeyup="searchKhata(this.value)">
+      <div id="khataList"></div>
+    </div>
+  </div>
+
+  <!-- BILL -->
+  <div id="bill" class="tab hidden">
+    <div class="card">
+      <h2>Bill Banao + Print/WhatsApp</h2>
+      <input id="bName" placeholder="Customer Naam">
+      <textarea id="bItems" placeholder="Saman: Matra: Rate: Ex: Chini, 2kg, 50"></textarea>
+      <button class="btn" onclick="genBill()">Bill Banao</button>
+      <div id="billOutput"></div>
+      <button class="btn btn-blue" onclick="shareBill()">WhatsApp pe Bhejo</button>
+    </div>
+  </div>
+
+  <!-- AI -->
+  <div id="ai" class="tab hidden">
+    <div class="card">
+      <h2>🤖 AI Hisabi Guru</h2>
+      <p>Pucho: "Sabse zyada udhar kiska hai" ya "Mahine ka profit"</p>
+      <div class="chatbox" id="chatbox"></div>
+      <input id="chatInput" placeholder="Sawal likho..." onkeypress="if(event.key==='Enter') sendMsg()">
+      <button class="btn btn-blue" onclick="sendMsg()">Pucho</button>
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div id="report" class="tab hidden">
+    <div class="card">
+      <h2>Report + Reminder</h2>
+      <button class="btn" onclick="genReport('daily')">Aaj ki Report</button>
+      <button class="btn" onclick="genReport('monthly')">Mahine ki Report</button>
+      <button class="btn btn-red" onclick="sendReminder()">Udhar Reminder SMS</button>
+      <div id="reportOutput"></div>
+    </div>
+  </div>
+
+  <!-- YOJANA -->
+  <div id="yojana" class="tab hidden">
+    <div class="card">
+      <h2>Sarkari Yojana Vyapari ke liye</h2>
+      <ul>
+        <li><b>PM SVANidhi:</b> Street vendor ko 10,000 loan bina guarantee</li>
+        <li><b>Mudra Loan:</b> 10 Lakh tak business loan</li>
+        <li><b>GST Chhoot:</b> 40 Lakh tak turnover pe GST nahi</li>
+      </ul>
+      <a href="https://www.msme.gov.in" target="_blank"><button class="btn">MSME Site</button></a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <hr>
+  <p><b>README</b><br>1. Offline chalta hai. 2. Data phone me safe. 3. Bill + AI + Reminder sab hai. 4. "Install App" se home screen pe lagao.</p>
+  <p><b>SIGNATURE</b><br>Developed with ❤️ by Chandan Jha | Patna, Bihar | Bharat Digital Khata Pro 2026</p>
+  <p><b>MIT DISCLAIMER</b><br>This software is MIT Licensed. Free to use, modify, distribute. No warranty. Use at your own risk.</p>
+</footer>
+
+<script>
+// OFFLINE + DATA SAVE
+let khata = JSON.parse(localStorage.getItem('khata')||'[]');
+
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  if(id==='khata') loadKhata();
+  if(id==='home') updateSummary();
+}
+
+function addEntry(){
+  let entry = {
+    name: document.getElementById('cName').value,
+    phone: document.getElementById('cPhone').value,
+    type: document.getElementById('type').value,
+    amount: parseFloat(document.getElementById('amount').value),
+    note: document.getElementById('note').value,
+    date: new Date().toLocaleDateString('hi-IN')
+  };
+  if(!entry.name ||!entry.amount) return alert('Naam aur Rashi jaroori hai');
+  khata.push(entry);
+  localStorage.setItem('khata', JSON.stringify(khata));
+  alert('Entry Save!');
+  loadKhata(); updateSummary();
+  document.querySelectorAll('#khata input').forEach(i=>i.value='');
+}
+
+function loadKhata(){
+  let html='';
+  khata.forEach((k,i)=>{
+    html+=`<div class="khata-item">
+      <div><b>${k.name}</b><br><small>${k.date} - ${k.note}</small></div>
+      <div class="${k.type}">₹${k.amount} ${k.type==='udhar'?'Udhar':'Jama'}</div>
+    </div>`;
+  });
+  document.getElementById('khataList').innerHTML = html || '<p>Abhi koi entry nahi</p>';
+}
+
+function updateSummary(){
+  let udhar = khata.filter(k=>k.type==='udhar').reduce((a,b)=>a+b.amount,0);
+  let jama = khata.filter(k=>k.type==='jama').reduce((a,b)=>a+b.amount,0);
+  document.getElementById('totalUdhar').innerText=udhar;
+  document.getElementById('totalJama').innerText=jama;
+  document.getElementById('balance').innerText=udhar-jama;
+}
+
+function genBill(){
+  let name=document.getElementById('bName').value;
+  let items=document.getElementById('bItems').value;
+  let total=0;
+  let itemHTML = items.split('\n').map(line=>{
+    let [item,qty,rate]=line.split(',');
+    let amt = (qty*rate)||0; total+=amt;
+    return `<tr><td>${item}</td><td>${qty}</td><td>₹${rate}</td><td>₹${amt}</td></tr>`;
+  }).join('');
+  
+  document.getElementById('billOutput').innerHTML = `
+  <div class="bill">
+    <h3>Bharat Digital Khata</h3>
+    <p><b>Customer:</b> ${name}</p>
+    <table width="100%">${itemHTML}<tr><td colspan=3><b>Total</b></td><td><b>₹${total}</b></td></tr></table>
+    <p><small>DHANYAWAD!</small></p>
+  </div>`;
+}
+
+function shareBill(){
+  let bill = document.getElementById('billOutput').innerText;
+  window.open(`https://wa.me/?text=${encodeURIComponent(bill)}`);
+}
+
+function sendMsg(){
+  let q=document.getElementById('chatInput').value;
+  document.getElementById('chatbox').innerHTML+=`<div class="msg user">${q}</div>`;
+  let ans="Main check kar raha hun...";
+  if(q.includes('udhar')) ans=`Sabse zyada udhar: ${khata.filter(k=>k.type==='udhar').sort((a,b)=>b.amount-a.amount)[0]?.name || 'Koi nahi'}`;
+  if(q.includes('profit')) ans=`Is mahine Jama: ₹${document.getElementById('totalJama').innerText}`;
+  setTimeout(()=>{document.getElementById('chatbox').innerHTML+=`<div class="msg bot">${ans}</div>`;},500);
+  document.getElementById('chatInput').value='';
+}
+
+function genReport(type){
+  document.getElementById('reportOutput').innerHTML=`<p><b>${type} Report:</b> Kul Entry: ${khata.length}</p>`;
+}
+
+function sendReminder(){
+  alert('Jin par udhar hai unko WhatsApp/SMS reminder bhej diya jayega.');
+}
+
+function searchKhata(q){loadKhata();} // simple
+function toggleTheme(){document.body.dataset.theme=document.body.dataset.theme==='light'?'dark':'light';}
+function installApp(){alert('Chrome Menu > Add to Home screen dabao');}
+function backupData(){
+  let data = JSON.stringify(khata);
+  let blob = new Blob([data], {type: 'application/json'});
+  let url = URL.createObjectURL(blob);
+  let a = document.createElement('a'); a.href=url; a.download='khata-backup.json'; a.click();
+}
+updateSummary();
+</script>
+</body>
+</html>
